@@ -51,6 +51,12 @@ const getTenantOrigin = (context?: WebPartContext): string => {
 };
 
 const DOCUMENTS_PATH = '/Shared%20Documents/Forms/AllItems.aspx';
+const WELCOME_BACKGROUND_FILE = 'WelcomeMessage.png';
+
+const getSiteAssetUrl = (context: WebPartContext | undefined, fileName: string): string => {
+  const webUrl = (context?.pageContext.web.absoluteUrl || '').replace(/\/$/, '');
+  return webUrl ? `${webUrl}/SiteAssets/${fileName}` : '';
+};
 
 const getDocumentsUrl = (context?: WebPartContext): string => {
   const webUrl = (context?.pageContext.web.absoluteUrl || '').replace(/\/$/, '');
@@ -131,9 +137,14 @@ export const HeroBanner: React.FC<IHeroBannerProps> = (props) => {
     }
   };
 
+  const welcomeBackgroundUrl = getSiteAssetUrl(props.context, WELCOME_BACKGROUND_FILE);
+  const heroStyle: React.CSSProperties | undefined = welcomeBackgroundUrl
+    ? { backgroundImage: `url("${welcomeBackgroundUrl}")` }
+    : undefined;
+
   if (isLoading) {
     return (
-      <section className={styles.hero}>
+      <section className={styles.hero} style={heroStyle}>
         <div className={styles.content}>
           <div className={styles.loadingState}>Loading...</div>
         </div>
@@ -148,7 +159,7 @@ export const HeroBanner: React.FC<IHeroBannerProps> = (props) => {
   const documentsUrl = getDocumentsUrl(props.context);
 
   return (
-    <section className={styles.hero}>
+    <section className={styles.hero} style={heroStyle}>
       <div className={styles.imageWrap}>
         <img
           src={imageUrl}
