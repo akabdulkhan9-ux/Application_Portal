@@ -121,6 +121,11 @@ export interface ITeamMember {
   popupImageUrl: string;      // ✅ 800px for popup - CRYSTAL CLEAR!
 }
 
+interface IUrlFieldValue {
+  Url?: string;
+  Description?: string;
+}
+
 interface ITeamMemberListItem {
   Id: number;
   FullName?: string;
@@ -129,6 +134,17 @@ interface ITeamMemberListItem {
   Email?: string;
   Phone?: string;
   Department?: string;
+  AvatarUrl?: string | IUrlFieldValue;
+}
+
+function readHyperlink(value: string | IUrlFieldValue | undefined): string {
+  if (!value) {
+    return "";
+  }
+  if (typeof value === "string") {
+    return value;
+  }
+  return value.Url || "";
 }
 
 interface IAttachmentFile {
@@ -194,10 +210,18 @@ export class TeamMembersService {
       const sp = getSP(context);
       if (!sp) return [];
 
-      const items = await sp.web.lists.getByTitle("TeamMembers").items
-        .filter("IsActive eq 1")
-        .orderBy("Order", true)
-        .select("Id", "FullName", "Title", "Role", "Email", "Phone", "Department")() as ITeamMemberListItem[];
+      let items: ITeamMemberListItem[];
+      try {
+        items = await sp.web.lists.getByTitle("TeamMembers").items
+          .filter("IsActive eq 1")
+          .orderBy("Order", true)
+          .select("Id", "FullName", "Title", "Role", "Email", "Phone", "Department", "AvatarUrl")() as ITeamMemberListItem[];
+      } catch {
+        items = await sp.web.lists.getByTitle("TeamMembers").items
+          .filter("IsActive eq 1")
+          .orderBy("Order", true)
+          .select("Id", "FullName", "Title", "Role", "Email", "Phone", "Department")() as ITeamMemberListItem[];
+      }
 
       const imagePromises = items.map((item) => 
         this.getImageFromAttachments(item.Id, context)
@@ -208,7 +232,9 @@ export class TeamMembersService {
       for (let i = 0; i < items.length; i++) {
         const item = items[i];
         const personName = item.FullName || item.Title || "Unknown";
-        
+        const avatarLink = readHyperlink(item.AvatarUrl);
+        const images = imageResults[i];
+
         results.push({
           id: item.Id.toString(),
           name: personName,
@@ -216,9 +242,9 @@ export class TeamMembersService {
           email: item.Email || "",
           phone: item.Phone || "",
           department: item.Department || "",
-          profileImageUrl: imageResults[i].original,
-          thumbnailUrl: imageResults[i].thumbnail,
-          popupImageUrl: imageResults[i].popup       // ✅ 800px image
+          profileImageUrl: images.original || avatarLink,
+          thumbnailUrl: images.thumbnail || avatarLink,
+          popupImageUrl: images.popup || avatarLink
         });
       }
       return results;

@@ -1,9 +1,7 @@
 import * as React from "react";
-import { createPortal } from "react-dom";
 import { WebPartContext } from "@microsoft/sp-webpart-base";
 import styles from "./MeetOurTeam.module.scss";
 import { teamMembersService, ITeamMember } from "../../services/TeamMembersService";
-import { TeamMemberPopup } from "./TeamMemberPopup";
 import { isPnPjsInitialized } from "../../services/pnpjsConfig";
 
 export interface IMeetOurTeamProps {
@@ -15,16 +13,59 @@ export interface IMeetOurTeamProps {
   showSearch?: boolean;
 }
 
-const MEMBERS_WITHOUT_SCROLL = 10;
+const PersonIcon: React.FC = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+    <circle cx="12" cy="7" r="4" />
+  </svg>
+);
+
+const SearchIcon: React.FC = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <circle cx="11" cy="11" r="7" />
+    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+  </svg>
+);
+
+const splitContacts = (value: string): string[] => {
+  const parts = value.split(/[;,]/);
+  const contacts: string[] = [];
+  for (let i = 0; i < parts.length; i++) {
+    const trimmed = parts[i].replace(/^\s+|\s+$/g, "");
+    if (trimmed) {
+      contacts.push(trimmed);
+    }
+  }
+  return contacts;
+};
+
+const LeaderAvatar: React.FC<{ name: string; url?: string }> = ({ name, url }) => {
+  const [failed, setFailed] = React.useState(false);
+
+  if (url && !failed) {
+    return (
+      <img
+        src={url}
+        alt=""
+        onError={() => setFailed(true)}
+      />
+    );
+  }
+
+  const initial = name && name !== "Unknown" && name !== "No Name" ? name.charAt(0).toUpperCase() : "";
+  if (initial) {
+    return <span className={styles.avatarInitial}>{initial}</span>;
+  }
+
+  return <PersonIcon />;
+};
 
 export const MeetOurTeam: React.FC<IMeetOurTeamProps> = (props) => {
-  const { maxHeight, showSearch = true } = props;
-  
+  const { showSearch = true } = props;
+
   const [members, setMembers] = React.useState<ITeamMember[]>([]);
   const [query, setQuery] = React.useState("");
   const [isLoading, setIsLoading] = React.useState<boolean>(true);
-  const [hoveredMember, setHoveredMember] = React.useState<ITeamMember | null>(null);
-  const [popupPosition, setPopupPosition] = React.useState({ x: 0, y: 0 });
 
   React.useEffect(() => {
     const loadMembers = async (): Promise<void> => {
@@ -37,7 +78,7 @@ export const MeetOurTeam: React.FC<IMeetOurTeamProps> = (props) => {
         const data = await teamMembersService.getTeamMembers(props.context);
         setMembers(data);
       } catch (error) {
-        console.warn('[MeetOurTeam] Error loading members:', error);
+        console.warn("[MeetOurTeam] Error loading members:", error);
       } finally {
         setIsLoading(false);
       }
@@ -45,107 +86,95 @@ export const MeetOurTeam: React.FC<IMeetOurTeamProps> = (props) => {
     loadMembers().catch((): void => undefined);
   }, [props.context]);
 
-  const handleMouseEnter = (member: ITeamMember, event: React.MouseEvent): void => {
-    setHoveredMember(member);
-    setPopupPosition({ x: event.clientX, y: event.clientY });
-  };
-
-  const handleMouseLeave = (): void => {
-    setHoveredMember(null);
-  };
-
-  const handleMouseMove = (event: React.MouseEvent): void => {
-    if (hoveredMember) {
-      setPopupPosition({ x: event.clientX, y: event.clientY });
+  const normalizedQuery = query.toLowerCase();
+  const filtered = members.filter((member: ITeamMember) => {
+    if (!normalizedQuery) {
+      return true;
     }
-  };
-
-  const filtered = members.filter((m: ITeamMember) =>
-    m.name.toLowerCase().indexOf(query.toLowerCase()) !== -1
-  );
-  const needsScroll = filtered.length > MEMBERS_WITHOUT_SCROLL;
-
-  if (isLoading) {
-    return (
-      <div className={styles.card}>
-        <h3 className={styles.title}>MEET OUR LEADERS</h3>
-        <div className={styles.loadingState}>Loading team members...</div>
-      </div>
-    );
-  }
+    const haystack = [
+      member.name,
+      member.role,
+      member.email || "",
+      member.phone || "",
+      member.department || ""
+    ].join(" ").toLowerCase();
+    return haystack.indexOf(normalizedQuery) !== -1;
+  });
 
   return (
-    <div className={styles.card}>
-      <h3 className={styles.title}>MEET OUR LEADERS</h3>
-
-      {showSearch && (
-        <div className={styles.searchWrapper}>
-          <input
-            type="text"
-            className={styles.search}
-            placeholder="Search"
-            value={query}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value)}
-            aria-label="Search team members"
-          />
-          <span className={styles.searchIcon}>🔍</span>
+    <section className={styles.section} aria-labelledby="meet-our-leaders-title">
+      <div className={styles.header}>
+        <div className={styles.titleRow}>
+          <h2 id="meet-our-leaders-title" className={styles.title}>Meet Our Leaders</h2>
+          <span className={styles.titleRule} aria-hidden="true" />
         </div>
-      )}
 
-      <div
-        className={`${styles.listContainer} ${needsScroll ? styles.listScroll : ''}`}
-        style={needsScroll && maxHeight ? { maxHeight } : undefined}
-      >
-        {filtered.length === 0 ? (
-          <div className={styles.emptyState}>
-            {query ? 'No members found matching your search.' : 'No team members available.'}
+        {showSearch && (
+          <div className={styles.searchWrapper}>
+            <SearchIcon />
+            <input
+              type="text"
+              className={styles.search}
+              placeholder="Search"
+              value={query}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value)}
+              aria-label="Search leaders"
+            />
           </div>
-        ) : (
-          <ul className={styles.list}>
-            {filtered.map((m: ITeamMember) => (
-              <li
-                key={m.id}
-                className={styles.item}
-                onMouseEnter={(e: React.MouseEvent) => handleMouseEnter(m, e)}
-                onMouseLeave={handleMouseLeave}
-                onMouseMove={handleMouseMove}
-              >
-                <div className={styles.avatar}>
-                  {m.thumbnailUrl ? (
-                    <img src={m.thumbnailUrl} alt={m.name} />
-                  ) : (
-                    <span className={styles.avatarInitial}>
-                      {m.name && m.name !== "Unknown" ? m.name.charAt(0).toUpperCase() : '?'}
-                    </span>
-                  )}
-                </div>
-                <div className={styles.meta}>
-                  <div className={styles.name}>{m.name !== "Unknown" ? m.name : 'No Name'}</div>
-                  <div className={styles.role}>{m.role || 'No Role'}</div>
-                </div>
-              </li>
-            ))}
-          </ul>
         )}
       </div>
 
-      <div className={styles.memberCount}>
-        {filtered.length} {filtered.length === 1 ? 'member' : 'members'}
-      </div>
+      {isLoading ? (
+        <div className={styles.loadingState}>Loading leaders...</div>
+      ) : filtered.length === 0 ? (
+        <div className={styles.emptyState}>
+          {query ? "No leaders found matching your search." : "No leaders available."}
+        </div>
+      ) : (
+        <div className={styles.grid}>
+          {filtered.map((member: ITeamMember) => {
+            const displayName = member.name && member.name !== "Unknown" ? member.name : "No Name";
+            const role = member.role && member.role !== "No Role" ? member.role : "";
+            const emails = splitContacts(member.email || "");
+            const phones = splitContacts(member.phone || "");
+            const photoUrl = member.thumbnailUrl || member.profileImageUrl;
 
-      {hoveredMember && typeof document !== 'undefined' && createPortal(
-        <TeamMemberPopup
-          name={hoveredMember.name}
-          role={hoveredMember.role}
-          email={hoveredMember.email || ''}
-          phone={hoveredMember.phone || ''}
-          department={hoveredMember.department || ''}
-          avatarUrl={hoveredMember.popupImageUrl || hoveredMember.profileImageUrl}
-          position={popupPosition}
-        />,
-        document.body
+            return (
+              <article key={member.id} className={styles.reachCard}>
+                <div className={styles.iconBubble}>
+                  <LeaderAvatar name={displayName} url={photoUrl} />
+                </div>
+                <div className={styles.cardBody}>
+                  <h3 className={styles.memberName}>{displayName}</h3>
+                  {role ? <p className={styles.memberRole}>{role}</p> : null}
+                  {member.department ? <p className={styles.memberDepartment}>{member.department}</p> : null}
+                  {emails.length > 0 && (
+                    <p className={styles.contactLine}>
+                      {emails.map((address: string, index: number) => (
+                        <React.Fragment key={address}>
+                          {index > 0 ? <span className={styles.contactSeparator}>, </span> : null}
+                          <a className={styles.memberEmail} href={"mailto:" + address}>{address}</a>
+                        </React.Fragment>
+                      ))}
+                    </p>
+                  )}
+                  {phones.length > 0 && (
+                    <p className={styles.contactLine}>
+                      {phones.map((number: string, index: number) => (
+                        <React.Fragment key={number}>
+                          {index > 0 ? <span className={styles.contactSeparator}>, </span> : null}
+                          <a className={styles.memberPhone} href={"tel:" + number.replace(/\s/g, "")}>{number}</a>
+                        </React.Fragment>
+                      ))}
+                    </p>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
       )}
-    </div>
+    </section>
   );
 };
 

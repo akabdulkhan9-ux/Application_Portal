@@ -1,435 +1,137 @@
-
-
-
-// // src/webparts/applicationOperationsPortal/components/MeetOurTeam/MeetOurTeam.module.scss
-
-// $color-sidebar-bg: #fafafa;
-// $color-border: #e0e0e0;
-// $color-maroon: #8B0000;
-// $color-text: #333333;
-// $radius-md: 9px;                           // +10% from 8px
-
-// .card {
-//   background: $color-sidebar-bg;
-//   border: 1px solid $color-border;
-//   border-radius: $radius-md;
-//   padding: 22px 18px;                       // +10% from 20px 16px
-//   display: flex;
-//   flex-direction: column;
-//   height: 100%;                            // ← IMPORTANT: Matches Contact height
-//   transition: transform 0.3s ease, box-shadow 0.3s ease;
-  
-//   &:hover {
-//     transform: translateY(-2px);
-//     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
-//   }
-// }
-
-// .title {
-//   font-size: 14px;                          // +10% from 13px
-//   font-weight: 700;
-//   letter-spacing: 1px;
-//   margin: 0 0 15px;                         // +10% from 14px
-//   color: $color-text;
-//   position: relative;
-//   display: inline-block;
-  
-//   &::after {
-//     content: '';
-//     position: absolute;
-//     bottom: -4px;
-//     left: 0;
-//     width: 0;
-//     height: 2px;
-//     background: $color-maroon;
-//     transition: width 0.3s ease;
-//   }
-  
-//   &:hover::after {
-//     width: 100%;
-//   }
-// }
-
-// .searchWrapper {
-//   position: relative;
-//   margin-bottom: 13px;                      // +10% from 12px
-//   flex-shrink: 0;
-// }
-
-// .search {
-//   width: 100%;
-//   padding: 9px 35px 9px 13px;              // +10% from 8px 32px 8px 12px
-//   border: 1px solid $color-border;
-//   border-radius: 4px;
-//   font-size: 14px;                          // +10% from 13px
-//   box-sizing: border-box;
-//   transition: all 0.25s ease;
-
-//   &:focus {
-//     outline: none;
-//     border-color: $color-maroon;
-//     box-shadow: 0 0 0 3px rgba($color-maroon, 0.1);
-//     transform: translateY(-1px);
-//   }
-  
-//   &:hover {
-//     border-color: $color-maroon;
-//   }
-  
-//   &::placeholder {
-//     color: #999;
-//   }
-// }
-
-// .searchIcon {
-//   position: absolute;
-//   right: 11px;                              // +10% from 10px
-//   top: 50%;
-//   transform: translateY(-50%);
-//   font-size: 15px;                          // +10% from 14px
-//   opacity: 0.6;
-//   pointer-events: none;
-// }
-
-// .listContainer {
-//   flex: 1;                                  // ← Takes remaining space
-//   max-height: 465px;                        // ← Adjust as needed
-//   overflow-y: auto;
-//   margin-bottom: 13px;                      // +10% from 12px
-
-//   &::-webkit-scrollbar {
-//     width: 7px;                             // +10% from 6px
-//   }
-
-//   &::-webkit-scrollbar-track {
-//     background: $color-border;
-//     border-radius: 4px;
-//   }
-
-//   &::-webkit-scrollbar-thumb {
-//     background: #c1c1c1;
-//     border-radius: 4px;
-//   }
-
-//   &::-webkit-scrollbar-thumb:hover {
-//     background: #a1a1a1;
-//   }
-// }
-
-// .list {
-//   list-style: none;
-//   margin: 0;
-//   padding: 0;
-//   display: flex;
-//   flex-direction: column;
-// }
-
-// .item {
-//   display: flex;
-//   align-items: center;
-//   gap: 13px;                                // +10% from 12px
-//   padding: 11px 0;                          // +10% from 10px 0
-//   border-bottom: 1px solid $color-border;
-//   cursor: pointer;
-//   transition: all 0.2s ease;
-//   border-radius: 4px;
-//   padding-left: 4px;
-//   padding-right: 4px;
-
-//   &:hover {
-//     background: rgba($color-maroon, 0.05);
-//     transform: translateX(4px);
-    
-//     .avatar {
-//       transform: scale(1.05);
-//     }
-//   }
-
-//   &:last-child {
-//     border-bottom: none;
-//   }
-// }
-
-// .avatar {
-//   width: 40px;                              // +10% from 36px
-//   height: 40px;                             // +10% from 36px
-//   border-radius: 50%;
-//   background: $color-maroon;
-//   display: flex;
-//   align-items: center;
-//   justify-content: center;
-//   overflow: hidden;
-//   flex-shrink: 0;
-//   transition: transform 0.3s ease;
-
-//   img {
-//     width: 100%;
-//     height: 100%;
-//     object-fit: cover;
-//     object-position: center 20%;
-//   }
-// }
-
-// .avatarInitial {
-//   color: #fff;
-//   font-weight: 600;
-//   font-size: 15px;                          // +10% from 14px
-//   text-transform: uppercase;
-// }
-
-// .meta {
-//   display: flex;
-//   flex-direction: column;
-//   flex: 1;
-//   min-width: 0;
-// }
-
-// .name {
-//   font-size: 14px;                          // +10% from 13px
-//   font-weight: 600;
-//   color: $color-text;
-//   margin: 0 0 2px 0;
-//   white-space: nowrap;
-//   overflow: hidden;
-//   text-overflow: ellipsis;
-// }
-
-// .role {
-//   font-size: 12px;                          // +10% from 11px
-//   color: $color-maroon;
-//   margin: 0;
-//   white-space: nowrap;
-//   overflow: hidden;
-//   text-overflow: ellipsis;
-// }
-
-// .memberCount {
-//   font-size: 12px;                          // +10% from 11px
-//   color: #999;
-//   text-align: center;
-//   padding-top: 11px;                        // +10% from 10px
-//   border-top: 1px solid $color-border;
-//   margin-top: auto;
-//   flex-shrink: 0;
-// }
-
-// .loadingState {
-//   text-align: center;
-//   padding: 44px 22px;                       // +10% from 40px 20px
-//   color: #666;
-//   font-size: 14px;                          // +10% from 13px
-// }
-
-// .emptyState {
-//   text-align: center;
-//   padding: 44px 22px;                       // +10% from 40px 20px
-//   color: #666;
-//   font-size: 14px;                          // +10% from 13px
-// }
-
-// // Responsive
-// @media (max-width: 768px) {
-//   .card {
-//     padding: 16px 14px;
-//   }
-  
-//   .title {
-//     font-size: 13px;
-//   }
-  
-//   .listContainer {
-//     max-height: 300px;
-//   }
-// }
-
-// @media (max-width: 480px) {
-//   .card {
-//     padding: 12px 10px;
-//   }
-  
-//   .avatar {
-//     width: 32px;
-//     height: 32px;
-//   }
-  
-//   .avatarInitial {
-//     font-size: 12px;
-//   }
-  
-//   .name {
-//     font-size: 12px;
-//   }
-  
-//   .role {
-//     font-size: 10px;
-//   }
-// }
-
-
-
-// src/webparts/applicationOperationsPortal/components/MeetOurTeam/MeetOurTeam.module.scss
-
-$color-sidebar-bg: #fafafa;
-$color-border: #e0e0e0;
 $color-maroon: #8B0000;
-$color-text: #333333;
-$radius-md: 9px;
+$color-text: #1f1f1f;
+$color-text-muted: #5c5c5c;
+$color-border: #e6e6e6;
+$font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
 
-.card {
-  background: $color-sidebar-bg;
-  border: 1px solid $color-border;
-  border-radius: $radius-md;
-  padding: 22px 18px;
+.section {
+  font-family: $font-family;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 22px 24px 24px;
+  background: #ffffff;
+  container-type: inline-size;
+  container-name: leaders-section;
+}
+
+.header {
   display: flex;
-  flex-direction: column;
-  height: auto;
-  overflow: hidden;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
 }
 
 .title {
+  margin: 0;
   font-size: 22px;
   font-weight: 700;
-  letter-spacing: -0.02em;
-  margin: 0 0 15px;
   color: $color-maroon;
-  position: relative;
-  display: inline-block;
-  
-  &::after {
-    content: '';
-    position: absolute;
-    bottom: -4px;
-    left: 0;
-    width: 0;
-    height: 2px;
-    background: $color-maroon;
-    transition: width 0.3s ease;
-  }
-  
-  &:hover::after {
-    width: 100%;
-  }
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.titleRule {
+  width: 36px;
+  height: 3px;
+  border-radius: 2px;
+  background: $color-maroon;
+  flex-shrink: 0;
 }
 
 .searchWrapper {
   position: relative;
-  margin-bottom: 13px;
-  flex-shrink: 0;
+  flex: 0 1 240px;
+  min-width: 180px;
+
+  svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    width: 15px;
+    height: 15px;
+    transform: translateY(-50%);
+    stroke: #8a8a8a;
+    pointer-events: none;
+  }
 }
 
 .search {
   width: 100%;
-  padding: 9px 35px 9px 13px;
-  border: 1px solid $color-border;
-  border-radius: 4px;
-  font-size: 14px;
   box-sizing: border-box;
-  transition: all 0.25s ease;
+  padding: 8px 12px 8px 34px;
+  border: 1px solid $color-border;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: $font-family;
+  color: $color-text;
+  background: #ffffff;
 
   &:focus {
     outline: none;
     border-color: $color-maroon;
-    box-shadow: 0 0 0 3px rgba($color-maroon, 0.1);
-    transform: translateY(-1px);
+    box-shadow: 0 0 0 3px rgba($color-maroon, 0.12);
   }
-  
-  &:hover {
-    border-color: $color-maroon;
-  }
-  
+
   &::placeholder {
-    color: #999;
+    color: #9a9a9a;
   }
 }
 
-.searchIcon {
-  position: absolute;
-  right: 11px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 15px;
-  opacity: 0.6;
-  pointer-events: none;
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
 }
 
-.listContainer {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: visible;
-  margin-bottom: 13px;
+.reachCard {
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: #ffffff;
+  border: 1px solid #ece7e7;
+  border-top: 3px solid $color-maroon;
+  border-radius: 8px;
+  padding: 14px 14px 12px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
-.listScroll {
-  // Height of 10 member rows (40px avatar + 22px padding)
-  max-height: 620px;
-  overflow-y: auto;
-  overflow-x: hidden;
-
-  &::-webkit-scrollbar {
-    width: 7px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: $color-border;
-    border-radius: 4px;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: #c1c1c1;
-    border-radius: 4px;
-  }
-
-  &::-webkit-scrollbar-thumb:hover {
-    background: #a1a1a1;
-  }
-}
-
-.list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.cardBody {
+  min-width: 0;
+  flex: 1;
   display: flex;
   flex-direction: column;
+  padding-top: 2px;
 }
 
-.item {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  padding: 11px 0;
-  border-bottom: 1px solid $color-border;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  border-radius: 4px;
-  padding-left: 4px;
-  padding-right: 4px;
-
-  &:hover {
-    background: rgba($color-maroon, 0.05);
-    transform: translateX(4px);
-    
-    .avatar {
-      transform: scale(1.05);
-    }
-  }
-
-  &:last-child {
-    border-bottom: none;
-  }
-}
-
-.avatar {
-  width: 40px;
-  height: 40px;
+.iconBubble {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
   border-radius: 50%;
   background: $color-maroon;
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  flex-shrink: 0;
-  transition: transform 0.3s ease;
+  box-shadow: 0 0 0 3px rgba($color-maroon, 0.12);
+
+  svg {
+    width: 20px;
+    height: 20px;
+    stroke: #ffffff;
+  }
 
   img {
     width: 100%;
@@ -440,96 +142,104 @@ $radius-md: 9px;
 }
 
 .avatarInitial {
-  color: #fff;
-  font-weight: 600;
-  font-size: 15px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
   text-transform: uppercase;
 }
 
-.meta {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-}
-
-.name {
+.memberName {
+  margin: 0 0 2px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   color: $color-text;
-  margin: 0 0 2px 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
-.role {
-  font-size: 12px;
+.memberRole {
+  margin: 0 0 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #4a4a4a;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.memberDepartment {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  color: $color-text-muted;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.contactLine {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.memberEmail,
+.memberPhone {
   color: $color-maroon;
-  margin: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
 }
 
-.memberCount {
-  font-size: 12px;
-  color: #999;
-  text-align: center;
-  padding-top: 11px;
-  border-top: 1px solid $color-border;
-  margin-top: auto;
-  flex-shrink: 0;
+.contactSeparator {
+  color: $color-maroon;
+  font-weight: 600;
 }
 
-.loadingState {
-  text-align: center;
-  padding: 44px 22px;
-  color: #666;
-  font-size: 14px;
-}
-
+.loadingState,
 .emptyState {
+  padding: 28px 8px;
   text-align: center;
-  padding: 44px 22px;
-  color: #666;
+  color: $color-text-muted;
   font-size: 14px;
 }
 
-// Responsive
 @media (max-width: 768px) {
-  .card {
-    padding: 16px 14px;
+  .section {
+    padding: 18px 16px 18px;
   }
-  
+
+  .header {
+    align-items: stretch;
+  }
+
+  .searchWrapper {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
   .title {
-    font-size: 18px;
+    font-size: 20px;
   }
 }
 
-@media (max-width: 480px) {
-  .card {
-    padding: 12px 10px;
+@container leaders-section (max-width: 1180px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  
-  .title {
-    font-size: 14px;  // ✅ Increased
+}
+
+@container leaders-section (max-width: 860px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  
-  .avatar {
-    width: 32px;
-    height: 32px;
-  }
-  
-  .avatarInitial {
-    font-size: 12px;
-  }
-  
-  .name {
-    font-size: 12px;
-  }
-  
-  .role {
-    font-size: 10px;
+}
+
+@container leaders-section (max-width: 560px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

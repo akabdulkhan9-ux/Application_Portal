@@ -98,43 +98,42 @@ export default class ApplicationOperationsPortal extends React.Component<
         return (
           <>
             <HeroBanner context={spfxContext} />
-            <div className={styles.contentGrid}>
-              <aside className={styles.sidebar}>
-                <MeetOurTeam 
+            <section className={styles.contentArea}>
+              <div className={styles.reportsSection}>
+                <PowerBIReportsSection
+                  onNavigate={this.navigateToPowerBIPage}
+                  reports={[
+                    {
+                      title: 'AO Incident Management Dashboard',
+                      description: 'Provides a consolidated view of AO incidents, status, trends, SLA performance, and resolution metrics to support effective monitoring and informed decision-making.',
+                      icon: '📊',
+                      pagePath: '/SitePages/PowerBI.aspx'
+                    },
+                    {
+                      title: 'Deviations Dashboard',
+                      description: 'Provides a consolidated view of deviations, status, trends, and related metrics to support effective monitoring and informed decision-making.',
+                      icon: '📈',
+                      pagePath: '/SitePages/PowerBI2.aspx'
+                    }
+                  ]}
+                />
+              </div>
+
+              <div className={styles.reportsSection}>
+                <MeetOurTeam
                   context={spfxContext}
                   showSearch={true}
                 />
-              </aside>
-              <section className={styles.contentArea}>
-                <div className={styles.reportsSection}>
-                  <PowerBIReportsSection
-                    onNavigate={this.navigateToPowerBIPage}
-                    reports={[
-                      {
-                        title: 'AO Incident Management Dashboard',
-                        description: 'Provides a consolidated view of AO incidents, status, trends, SLA performance, and resolution metrics to support effective monitoring and informed decision-making.',
-                        icon: '📊',
-                        pagePath: '/SitePages/PowerBI.aspx'
-                      },
-                      {
-                        title: 'Deviations Dashboard',
-                        description: 'Provides a consolidated view of deviations, status, trends, and related metrics to support effective monitoring and informed decision-making.',
-                        icon: '📈',
-                        pagePath: '/SitePages/PowerBI2.aspx'
-                      }
-                    ]}
-                  />
-                </div>
+              </div>
 
-                <div className={styles.reportsSection}>
-                  <AnniversariesBirthday context={spfxContext} />
-                </div>
+              <div className={styles.reportsSection}>
+                <AnniversariesBirthday context={spfxContext} />
+              </div>
 
-                <div className={styles.reportsSection}>
-                  <Contact context={spfxContext} />
-                </div>
-              </section>
-            </div>
+              <div className={styles.reportsSection}>
+                <Contact context={spfxContext} />
+              </div>
+            </section>
           </>
         );
     }
